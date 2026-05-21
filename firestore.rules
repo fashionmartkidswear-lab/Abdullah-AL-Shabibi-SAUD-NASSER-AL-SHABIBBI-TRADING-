@@ -1,0 +1,250 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function hasRole(role) {
+      return isSignedIn() && getUserData().role == role;
+    }
+    
+    function isAdmin() {
+      return hasRole('Admin');
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidReturn(data) {
+      return data.keys().hasAll(['returnNumber', 'originalInvoiceId', 'originalInvoiceNumber', 'date', 'customerId', 'customerName', 'items', 'subTotal', 'vat', 'total', 'paymentType', 'reason', 'createdBy', 'createdAt'])
+        && data.returnNumber is string && data.returnNumber.size() <= 64
+        && data.originalInvoiceId is string && data.originalInvoiceId.size() <= 64
+        && data.originalInvoiceNumber is string && data.originalInvoiceNumber.size() <= 64
+        && data.date is string && data.date.size() <= 64
+        && data.customerId is string && data.customerId.size() <= 64
+        && data.customerName is string && data.customerName.size() <= 256
+        && data.items is list && data.items.size() <= 100
+        && data.subTotal is number
+        && data.vat is number
+        && data.total is number
+        && data.paymentType in ['cash', 'credit']
+        && data.reason is string && data.reason.size() <= 512
+        && (data.createdBy == null || data.createdBy == request.auth.uid)
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (data.get('isManual', false) is bool);
+    }
+
+    function isValidQuotation(data) {
+      return data.keys().hasAll(['quotationNumber', 'date', 'customerId', 'customerName', 'items', 'subTotal', 'tax', 'discount', 'total', 'status', 'createdBy', 'createdAt'])
+        && data.quotationNumber is string && data.quotationNumber.size() <= 64
+        && data.date is string && data.date.size() <= 64
+        && data.customerId is string && data.customerId.size() <= 64
+        && data.customerName is string && data.customerName.size() <= 256
+        && data.items is list && data.items.size() <= 100
+        && data.subTotal is number
+        && data.tax is number
+        && data.discount is number
+        && data.total is number
+        && data.status in ['draft', 'sent', 'accepted', 'rejected', 'converted']
+        && (data.createdBy == request.auth.uid)
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidPurchase(data) {
+      return data.keys().hasAll(['purchaseNumber', 'date', 'supplierId', 'supplierName', 'items', 'subtotal', 'vat', 'discount', 'tax', 'total', 'paymentType', 'status', 'createdAt', 'updatedAt'])
+        && data.purchaseNumber is string && data.purchaseNumber.size() <= 64
+        && data.date is string && data.date.size() <= 64
+        && data.supplierId is string && data.supplierId.size() <= 64
+        && data.supplierName is string && data.supplierName.size() <= 256
+        && data.items is list && data.items.size() <= 100
+        && data.subtotal is number
+        && data.vat is number
+        && data.discount is number
+        && data.tax is number
+        && data.total is number
+        && data.paymentType in ['cash', 'credit']
+        && data.status in ['received']
+        && (data.createdBy == null || data.createdBy == request.auth.uid)
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidBankTransaction(data) {
+      return data.keys().hasAll(['type', 'description', 'amount', 'date', 'account'])
+        && data.type in ['deposit', 'withdrawal', 'transfer']
+        && data.description is string && data.description.size() <= 500
+        && data.amount is number
+        && data.date is string && data.date.size() <= 64
+        && data.account is string && data.account.size() <= 128
+        && (data.get('reference', '') is string);
+    }
+
+    function isValidReceiptVoucher(data) {
+      return data.keys().hasAll(['voucherNo', 'date', 'customerId', 'amount', 'paymentMethod'])
+        && data.voucherNo is string && data.voucherNo.size() <= 64
+        && data.date is string && data.date.size() <= 64
+        && data.customerId is string && data.customerId.size() <= 128
+        && data.amount is number
+        && data.paymentMethod in ['Cash', 'Bank']
+        && (data.status in ['Draft', 'Posted']);
+    }
+
+    function isValidPaymentVoucher(data) {
+      return data.keys().hasAll(['voucherNo', 'date', 'supplierId', 'amount', 'paymentMethod'])
+        && data.voucherNo is string && data.voucherNo.size() <= 64
+        && data.date is string && data.date.size() <= 64
+        && data.supplierId is string && data.supplierId.size() <= 128
+        && data.amount is number
+        && data.paymentMethod in ['Cash', 'Bank']
+        && (data.status in ['Draft', 'Posted']);
+    }
+
+    // --- Master Modules ---
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == userId && !incoming().diff(existing()).affectedKeys().hasAny(['role']));
+      allow delete: if isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(customerId);
+    }
+
+    match /suppliers/{supplierId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(supplierId);
+    }
+
+    match /items/{itemId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(itemId);
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(categoryId);
+    }
+
+    match /brands/{brandId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(brandId);
+    }
+
+    match /units/{unitId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(unitId);
+    }
+
+    // --- Transactions ---
+
+    match /invoices/{invoiceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(invoiceId);
+      allow update: if isSignedIn() && isValidId(invoiceId) && (isAdmin() || (hasRole('Salesman') && existing().status != 'paid'));
+      allow delete: if isAdmin();
+    }
+
+    match /bank_transactions/{txId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(txId);
+    }
+
+    match /expenses/{expenseId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(expenseId);
+    }
+
+    match /receipt_vouchers/{vId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(vId);
+    }
+
+    match /payment_vouchers/{vId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(vId);
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(transactionId);
+      allow update, delete: if isAdmin();
+    }
+
+    match /returns/{returnId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /quotations/{quotationId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(quotationId) && isValidQuotation(incoming());
+      allow update: if isSignedIn() && isValidId(quotationId) && (isAdmin() || (incoming().createdBy == request.auth.uid));
+      allow delete: if isAdmin();
+    }
+
+    match /purchases/{purchaseId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(purchaseId) && isValidPurchase(incoming());
+      allow update: if isSignedIn() && isValidId(purchaseId) && (isAdmin() || (incoming().createdBy == request.auth.uid));
+      allow delete: if isAdmin();
+    }
+
+    match /purchase_returns/{returnId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /credit_notes/{noteId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(noteId);
+    }
+
+    match /debit_notes/{noteId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(noteId);
+    }
+
+    match /financial_notes/{noteId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(noteId);
+    }
+
+    match /physical_counts/{countId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /stock_adjustments/{adjustmentId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /settings/{settingId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+  }
+}

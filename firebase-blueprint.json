@@ -1,0 +1,451 @@
+{
+  "entities": {
+    "Customer": {
+      "title": "Customer",
+      "description": "Represents a customer of the company",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "creditLimit": { "type": "number" },
+        "openingBalance": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "group": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Represents a supplier to the company",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "paymentTerms": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "taxInfo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Purchase": {
+      "title": "Purchase Invoice",
+      "description": "Stock intake transactions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "purchaseNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "vat": { "type": "number" },
+        "discount": { "type": "number" },
+        "tax": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentType": { "type": "string", "enum": ["cash", "credit"] },
+        "status": { "type": "string", "enum": ["received"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Item": {
+      "title": "Item",
+      "description": "Inventory items or products",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "barcode": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "brand": { "type": "string" },
+        "unit": { "type": "string" },
+        "purchasePrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "minStock": { "type": "number" },
+        "reorderLevel": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "unit", "purchasePrice", "salePrice"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Item categories",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "parentId": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "Brand": {
+      "title": "Brand",
+      "description": "Brand identity repository",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Measurement units",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "Invoice": {
+      "title": "Sales Invoice",
+      "description": "Sales transactions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "customerId": { "type": "string" },
+        "type": { "type": "string", "enum": ["cash", "credit"] },
+        "items": { "type": "array" },
+        "subTotal": { "type": "number" },
+        "tax": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "partial", "returned"] },
+        "createdBy": { "type": "string" }
+      }
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Company expenses",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Bank"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["description", "amount", "date"]
+    },
+    "ReceiptVoucher": {
+      "title": "Receipt Voucher",
+      "description": "Funds received from customers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "voucherNo": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Bank"] },
+        "reference": { "type": "string" },
+        "narration": { "type": "string" },
+        "status": { "type": "string", "enum": ["Draft", "Posted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voucherNo", "date", "customerId", "amount", "paymentMethod"]
+    },
+    "PaymentVoucher": {
+      "title": "Payment Voucher",
+      "description": "Funds paid to suppliers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "voucherNo": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Bank"] },
+        "reference": { "type": "string" },
+        "narration": { "type": "string" },
+        "status": { "type": "string", "enum": ["Draft", "Posted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voucherNo", "date", "supplierId", "amount", "paymentMethod"]
+    },
+    "BankTransaction": {
+      "title": "Bank Transaction",
+      "description": "Ledger of bank and cash movements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal", "transfer"] },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date" },
+        "reference": { "type": "string" },
+        "account": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "description", "amount", "date", "account"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial ledger transactions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "accountId": { "type": "string" },
+        "type": { "type": "string", "enum": ["debit", "credit"] },
+        "amount": { "type": "number" },
+        "reference": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "Return": {
+      "title": "Sales Return / Credit Note",
+      "description": "Return transactions for sales invoices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "returnNumber": { "type": "string" },
+        "originalInvoiceId": { "type": "string" },
+        "originalInvoiceNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "items": { "type": "array" },
+        "subTotal": { "type": "number" },
+        "vat": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentType": { "type": "string", "enum": ["cash", "credit"] },
+        "reason": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PurchaseReturn": {
+      "title": "Purchase Return / Debit Note",
+      "description": "Return transactions for purchase invoices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "returnNumber": { "type": "string" },
+        "originalPurchaseId": { "type": "string" },
+        "originalPurchaseNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "items": { "type": "array" },
+        "subTotal": { "type": "number" },
+        "vat": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentType": { "type": "string", "enum": ["cash", "credit"] },
+        "reason": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CreditNote": {
+      "title": "Credit Note",
+      "description": "Sales adjustments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "noteNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "amount": { "type": "number" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["issued", "applied"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "DebitNote": {
+      "title": "Debit Note",
+      "description": "Purchase adjustments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "noteNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "amount": { "type": "number" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["issued", "applied"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "FinancialNote": {
+      "title": "Financial Note",
+      "description": "Adjustments for customers or suppliers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "noteNumber": { "type": "string" },
+        "entityId": { "type": "string" },
+        "entityType": { "type": "string", "enum": ["customer", "supplier"] },
+        "type": { "type": "string", "enum": ["debit", "credit"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date" },
+        "narration": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noteNumber", "entityId", "entityType", "type", "amount", "date"]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Sales quotations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "quotationNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "items": { "type": "array" },
+        "subTotal": { "type": "number" },
+        "tax": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "accepted", "rejected", "converted"] },
+        "convertedInvoiceId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SystemSettings": {
+      "title": "System Settings",
+      "description": "Global configuration for the application",
+      "type": "object",
+      "properties": {
+        "vatRate": { "type": "number", "description": "Default VAT rate (e.g. 0.05 for 5%)" },
+        "currencySymbol": { "type": "string", "description": "Global currency symbol" },
+        "companyName": { "type": "string" },
+        "companyAddress": { "type": "string" },
+        "companyTin": { "type": "string" },
+        "lastInvoiceNumber": { "type": "number" },
+        "lastPurchaseNumber": { "type": "number" },
+        "lastQuotationNumber": { "type": "number" }
+      }
+    },
+    "User": {
+      "title": "Application User",
+      "description": "System users and their roles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Salesman", "Manager"] }
+      }
+    }
+  },
+  "firestore": {
+    "customers": {
+      "schema": "Customer",
+      "description": "Customer list"
+    },
+    "payment_vouchers": {
+      "schema": "PaymentVoucher",
+      "description": "Vouchers for vendor payments"
+    },
+    "receipt_vouchers": {
+      "schema": "ReceiptVoucher",
+      "description": "Vouchers for customer receipts"
+    },
+    "suppliers": {
+      "schema": "Supplier",
+      "description": "Supplier list"
+    },
+    "items": {
+      "schema": "Item",
+      "description": "Inventory items"
+    },
+    "categories": {
+      "schema": "Category",
+      "description": "Item categories"
+    },
+    "brands": {
+      "schema": "Brand",
+      "description": "Brand list"
+    },
+    "units": {
+      "schema": "Unit",
+      "description": "Measurement units"
+    },
+    "invoices": {
+      "schema": "Invoice",
+      "description": "Sales invoices"
+    },
+    "bank_transactions": {
+      "schema": "BankTransaction",
+      "description": "Bank and cash register"
+    },
+    "expenses": {
+      "schema": "Expense",
+      "description": "Expense entries"
+    },
+    "transactions": {
+      "schema": "Transaction",
+      "description": "Financial ledger"
+    },
+    "returns": {
+      "schema": "Return",
+      "description": "Sales returns / Credit Notes"
+    },
+    "purchase_returns": {
+      "schema": "PurchaseReturn",
+      "description": "Purchase returns / Debit Notes"
+    },
+    "credit_notes": {
+      "schema": "CreditNote",
+      "description": "Financial credit notes"
+    },
+    "debit_notes": {
+      "schema": "DebitNote",
+      "description": "Financial debit notes"
+    },
+    "financial_notes": {
+      "schema": "FinancialNote",
+      "description": "Consolidated financial adjustments"
+    },
+    "quotations": {
+      "schema": "Quotation",
+      "description": "Sales quotations"
+    },
+    "purchases": {
+      "schema": "Purchase",
+      "description": "Stock intake transactions"
+    },
+    "users": {
+      "schema": "User",
+      "description": "System users"
+    },
+    "settings": {
+      "schema": "SystemSettings",
+      "description": "App settings"
+    }
+  }
+}

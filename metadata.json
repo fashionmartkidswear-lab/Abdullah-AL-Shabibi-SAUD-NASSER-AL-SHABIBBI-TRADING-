@@ -1,0 +1,6 @@
+{
+  "name": "IQ TRADE ERP",
+  "description": "Enterprise resource planning system for distributors and merchants. Fully offline with SQLite storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Courier New", Courier, monospace;
+  --font-serif: "Georgia", serif;
+  
+  --color-high-bg: #E4E3E0;
+  --color-high-ink: #141414;
+  --color-high-line: rgba(20, 20, 20, 0.15);
+  --color-high-sidebar: #DAD9D6;
+  --color-high-pane: #D2D1CE;
+  --color-high-alert: #ECEBE8;
+}
+
+@layer base {
+  body {
+    @apply bg-high-bg text-high-ink antialiased;
+    font-family: var(--font-sans);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-high-line);
+  }
+  
+  h1, h2, h3, .serif-italic {
+    font-family: var(--font-serif);
+    @apply italic;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  /* High Density Layout Helpers */
+  .border-ink {
+    border-color: var(--color-high-ink);
+  }
+  .border-line {
+    border-color: var(--color-high-line);
+  }
+}
